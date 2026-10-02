@@ -30,7 +30,7 @@ from typing import Any, Callable
 
 from cabalspy import AsyncCabalSpy, CabalSpy
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "__version__",

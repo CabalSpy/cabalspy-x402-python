@@ -115,7 +115,7 @@ create_client(
 | Who still holds this token? | `tokens.holders` |
 | Which wallets moved together? | `signals.list` |
 
-Nearly 2,000 labeled wallets, sub-500ms from trade to stream. Full reference at [docs.cabalspy.xyz](https://docs.cabalspy.xyz).
+More than 3,000 labeled wallets, sub-500ms from trade to stream. Full reference at [docs.cabalspy.xyz](https://docs.cabalspy.xyz).
 
 ## Prefer an API key?
 
@@ -131,10 +131,11 @@ Thirteen checks covering price parsing, both spend limits, the CAIP-2 identifier
 
 ## Related
 
-- [`cabalspy`](https://pypi.org/project/cabalspy/) — the SDK, Python
-- [`cabalspy`](https://www.npmjs.com/package/cabalspy) on npm · [`cabalspy-x402`](https://www.npmjs.com/package/cabalspy-x402) — TypeScript
-- [`cabalspy`](https://crates.io/crates/cabalspy) on crates.io — Rust
-- [CabalSpy MCP Server](https://mcp.cabalspy.xyz/mcp) — for Claude, Cursor and other assistants
+- [x402 for AI agents](https://www.cabalspy.xyz/x402/) on cabalspy.xyz · [KOL API](https://www.cabalspy.xyz/kol-api/) · [Smart Money API](https://www.cabalspy.xyz/smart-money-api/) · [use cases](https://www.cabalspy.xyz/use-cases/)
+- SDKs: [TypeScript](https://www.npmjs.com/package/cabalspy) · [Python](https://pypi.org/project/cabalspy/) · [Rust](https://crates.io/crates/cabalspy)
+- x402 clients (pay per request, no API key): [TypeScript](https://www.npmjs.com/package/cabalspy-x402) · [Python](https://pypi.org/project/cabalspy-x402/)
+- [MCP server](https://www.cabalspy.xyz/mcp/) — for Claude, Cursor and VS Code
+- [CabalSpy Terminal](https://app.cabalspy.xyz/) — trade with the same wallet data
 
 ## License
 
