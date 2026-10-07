@@ -45,7 +45,7 @@ So both limits are on unless you turn them off:
 | `max_spend_per_call` | `$0.10` | refuses any single call priced above it |
 | `max_spend_total` | `$10.00` | refuses further calls once reached |
 
-The price is read from the 402 response and checked **before the wallet signs anything**. A server asking for more than expected is refused without spending a cent.
+The price is read from the 402 response (the x402 v2 `PAYMENT-REQUIRED` header, or a v1 body) and checked **before the wallet signs anything**. When several networks are offered, the highest price counts. A server asking for more than expected is refused without spending a cent, and so is one whose price cannot be read at all (`err.kind == "unpriced"`, allowed only when both limits are `float("inf")`).
 
 ```python
 from cabalspy_x402 import SpendLimitError
@@ -71,13 +71,11 @@ Registering more than one is worth it. The server offers every chain at once, an
 
 The payment chain has nothing to do with the data: a question about a Base wallet can be paid for in Solana USDC.
 
-## Testnet first
+## Testnet
 
-```python
-create_client(svm_signer=signer, networks=["solana-devnet"])
-```
+`api.cabalspy.xyz` takes mainnet payments only, so a client restricted to `solana-devnet` finds no matching offer there. The option exists for testing `create_payment_client` against your own x402 endpoint.
 
-No real money moves, and the whole flow is identical.
+Against CabalSpy, start with a small `max_spend_total` instead — at $0.01 a call, `"$0.10"` buys ten requests.
 
 ## Installing the payment schemes
 
@@ -124,10 +122,11 @@ Then you do not need this package. Use [`cabalspy`](https://pypi.org/project/cab
 ## Tests
 
 ```bash
-python3 test_x402_client.py
+pip install -e ".[all,dev]"
+pytest
 ```
 
-Thirteen checks covering price parsing, both spend limits, the CAIP-2 identifiers, and reading a price from a real 402 body. No wallet, no chain.
+Sixteen checks covering price parsing, both spend limits, refusal of unpriced requests, x402 v2 headers (`PAYMENT-REQUIRED`, `PAYMENT-RESPONSE`) and v1 bodies, and the guarded client against a simulated v2 server. No funded wallet, no chain. They run in the publish workflow, so nothing reaches PyPI without them.
 
 ## Related
 

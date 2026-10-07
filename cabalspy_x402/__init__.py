@@ -23,6 +23,7 @@ afterwards.
 
 from __future__ import annotations
 
+import base64
 import json
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -30,7 +31,7 @@ from typing import Any, Callable
 
 from cabalspy import AsyncCabalSpy, CabalSpy
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 
 __all__ = [
     "__version__",
@@ -41,6 +42,8 @@ __all__ = [
     "SpendLimitError",
     "PaymentRecord",
     "parse_usd",
+    "price_of",
+    "read_price",
     "NETWORKS",
     "CabalSpy",
     "AsyncCabalSpy",
@@ -71,7 +74,8 @@ class SpendLimitError(RuntimeError):
 
     def __init__(self, kind: str, amount_usd: float, limit_usd: float, message: str) -> None:
         super().__init__(message)
-        #: ``"per-call"`` or ``"total"``.
+        #: ``"per-call"``, ``"total"``, or ``"unpriced"`` when the server asked
+        #: for payment without a readable price.
         self.kind = kind
         self.amount_usd = amount_usd
         self.limit_usd = limit_usd
@@ -119,7 +123,16 @@ class SpendTracker:
     def authorise(self, price_usd: float | None, url: str) -> None:
         """Raises when a proposed payment would breach either limit."""
         if price_usd is None:
-            return  # price unreadable, so the limits cannot be applied
+            # A price that cannot be read is a price that cannot be checked.
+            # Signing anyway would let any server take any amount, so refuse,
+            # unless the caller has deliberately switched both limits off.
+            if self.max_per_call_usd == float("inf") and self.max_total_usd == float("inf"):
+                return
+            raise SpendLimitError(
+                "unpriced", self.spent_usd, self.max_per_call_usd,
+                f"{url} asks for payment, but its price could not be read, so the "
+                f"spend limits cannot be checked. Nothing was signed.",
+            )
         if price_usd > self.max_per_call_usd:
             raise SpendLimitError(
                 "per-call", price_usd, self.max_per_call_usd,
@@ -149,13 +162,53 @@ class SpendTracker:
 
 
 def price_of(body: Any) -> float | None:
-    """Reads the price out of a 402 body, or None when it cannot be read."""
+    """Reads the price out of a 402 terms object, or None when it cannot be read.
+
+    Takes the highest amount across the offered networks, not the first: the
+    payment layer picks the network, and the limit has to hold whichever one it
+    picks. v2 calls the field ``amount``, v1 ``maxAmountRequired``.
+    """
     try:
         accepts = body.get("accepts") if isinstance(body, dict) else None
         if not accepts:
             return None
-        raw = accepts[0].get("amount") or accepts[0].get("maxAmountRequired")
-        return None if raw is None else float(raw) / _USDC_DECIMALS
+        highest: float | None = None
+        for option in accepts:
+            raw = option.get("amount") or option.get("maxAmountRequired")
+            if raw is None:
+                continue
+            usd = float(raw) / _USDC_DECIMALS
+            if usd == usd and (highest is None or usd > highest):  # skip NaN
+                highest = usd
+        return highest
+    except Exception:
+        return None
+
+
+def _decode_header(value: str | None) -> dict | None:
+    """Decodes a base64 JSON header, or returns None."""
+    if not value:
+        return None
+    try:
+        decoded = json.loads(base64.b64decode(value.strip()))
+        return decoded if isinstance(decoded, dict) else None
+    except Exception:
+        return None
+
+
+def read_price(response: Any) -> float | None:
+    """Reads the price out of a 402 response, or None when it cannot be read.
+
+    x402 v2 puts the terms in the base64 ``PAYMENT-REQUIRED`` header; v1
+    servers put them in the body. The header is checked first, the body second.
+    Only reading the body made every v2 price unreadable, and an unreadable
+    price used to mean no limit at all.
+    """
+    price = price_of(_decode_header(response.headers.get("payment-required")))
+    if price is not None:
+        return price
+    try:
+        return price_of(response.json())
     except Exception:
         return None
 
@@ -235,13 +288,11 @@ def _wrap_httpx(payer: Any, tracker: SpendTracker, on_payment: Callable | None) 
             probe = await plain.request(method, url, **kwargs)
             if probe.status_code != 402:
                 return probe
-            try:
-                tracker.authorise(price_of(probe.json()), str(url))
-            except json.JSONDecodeError:
-                tracker.authorise(None, str(url))
+            price = read_price(probe)
+            tracker.authorise(price, str(url))
             paid = await paying.request(method, url, **kwargs)
             if paid.status_code < 400:
-                record = _read_receipt(paid, str(url))
+                record = _read_receipt(paid, str(url), price)
                 tracker.record(record)
                 if on_payment:
                     on_payment(record)
@@ -262,22 +313,31 @@ def _wrap_httpx(payer: Any, tracker: SpendTracker, on_payment: Callable | None) 
     return GuardedClient()
 
 
-def _read_receipt(response: Any, url: str) -> PaymentRecord:
+def _read_receipt(response: Any, url: str, price_usd: float | None = None) -> PaymentRecord:
     """Reads the settlement receipt, tolerating one that cannot be decoded.
 
     A receipt that fails to parse must not fail the request: the data was
     delivered and the payment settled. It only means this record is thinner.
+
+    v2 receipts (``PAYMENT-RESPONSE``) carry no amount. The price checked before
+    signing is what was paid, so it fills the gap; without it no v2 payment was
+    ever counted and ``max_spend_total`` could not hold.
     """
     amount_usd = transaction = network = None
     try:
-        header = response.headers.get("x-payment-response") or response.headers.get(
-            "payment-response"
+        header = response.headers.get("payment-response") or response.headers.get(
+            "x-payment-response"
         )
         if header:
             from x402.http.utils import decode_payment_response_header
 
             decoded = decode_payment_response_header(header)
-            data = decoded if isinstance(decoded, dict) else decoded.__dict__
+            if isinstance(decoded, dict):
+                data = decoded
+            elif hasattr(decoded, "model_dump"):
+                data = decoded.model_dump()
+            else:
+                data = decoded.__dict__
             transaction = data.get("transaction")
             network = data.get("network")
             raw = data.get("amount") or data.get("value")
@@ -287,7 +347,7 @@ def _read_receipt(response: Any, url: str) -> PaymentRecord:
         pass
     return PaymentRecord(
         at=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-        amount_usd=amount_usd,
+        amount_usd=amount_usd if amount_usd is not None else price_usd,
         transaction=transaction,
         network=network,
         url=url,
@@ -363,13 +423,11 @@ def create_client(
             probe = plain.request(method, url, params=params, json=json, headers=headers)
             if probe.status_code != 402:
                 return _Adapted(probe)
-            try:
-                tracker.authorise(price_of(probe.json()), url)
-            except ValueError:
-                tracker.authorise(None, url)
+            price = read_price(probe)
+            tracker.authorise(price, url)
             paid = session.request(method, url, params=params, json=json, headers=headers)
             if paid.status_code < 400:
-                record = _read_receipt(paid, url)
+                record = _read_receipt(paid, url, price)
                 tracker.record(record)
                 if on_payment:
                     on_payment(record)
