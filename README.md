@@ -113,7 +113,7 @@ create_client(
 | Who still holds this token? | `tokens.holders` |
 | Which wallets moved together? | `signals.list` |
 
-More than 3,000 labeled wallets, sub-500ms from trade to stream. Full reference at [docs.cabalspy.xyz](https://docs.cabalspy.xyz).
+More than 6,000 labeled wallets, sub-500ms from trade to stream. Full reference at [docs.cabalspy.xyz](https://docs.cabalspy.xyz).
 
 ## Prefer an API key?
 
