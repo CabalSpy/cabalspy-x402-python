@@ -1,8 +1,8 @@
 """cabalspy-x402 — pay-per-call access to the CabalSpy API.
 
-Lets an AI agent query labeled wallet data on Solana, Base, BNB Chain, Ethereum
-Robinhood Chain and Elysium by paying in USDC per request. No account, no signup, no API
-key — the agent's wallet is the credential.
+Lets an AI agent query labeled wallets, token deployers and curated calls on Solana,
+BNB Chain, Base, Ethereum, Robinhood Chain and Elysium by paying in USDC per request.
+No account, no signup, no API key — the agent's wallet is the credential.
 
     from cabalspy_x402 import create_client
 
@@ -31,7 +31,7 @@ from typing import Any, Callable
 
 from cabalspy import AsyncCabalSpy, CabalSpy
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 __all__ = [
     "__version__",
