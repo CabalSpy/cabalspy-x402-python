@@ -168,3 +168,19 @@ def test_non_402_responses_pass_through_and_cost_nothing(monkeypatch, evm_signer
 def test_version_is_semver():
     parts = m.__version__.split(".")
     assert len(parts) == 3 and all(p.isdigit() for p in parts)
+
+
+def test_the_async_quick_start_works_as_written(evm_signer):
+    """create_async_client is not a coroutine: ``async with``, without ``await``."""
+
+    async def run():
+        async with m.create_async_client(evm_signer=evm_signer, networks=["base"]) as cabalspy:
+            return cabalspy.x402.summary()["calls"]
+
+    assert asyncio.run(run()) == 0
+
+
+def test_deployers_and_calls_are_there(evm_signer):
+    client = m.create_client(evm_signer=evm_signer, networks=["base"])
+    assert client.tokens.deployer and client.deployers.profile and client.deployers.feed
+    assert client.calls.list

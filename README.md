@@ -1,6 +1,6 @@
-# cabalspy-x402 — pay-per-call KOL data for AI agents
+# cabalspy-x402: pay-per-call wallet and token deployer data for AI agents
 
-x402 client for the **CabalSpy KOL API**. An AI agent pays in USDC per request and gets labeled wallet data on **Solana, BNB Chain, Base, Ethereum, Robinhood Chain and Elysium** — no account, no signup, no API key. The wallet is the credential.
+x402 client for the **CabalSpy KOL API**. An AI agent pays in USDC per request and gets data on 6,000+ labeled wallets (KOLs, smart money, whales) and 380,000+ token deployers on **Solana, BNB Chain, Base, Ethereum, Robinhood Chain and Elysium** — no account, no signup, no API key. The wallet is the credential.
 
 ```bash
 pip install "cabalspy-x402[all]"
@@ -30,7 +30,7 @@ For agents that already run an event loop:
 ```python
 from cabalspy_x402 import create_async_client
 
-async with await create_async_client(svm_signer=signer) as cabalspy:
+async with create_async_client(svm_signer=signer) as cabalspy:
     signals = await cabalspy.signals.list(blockchain="solana", type="kol", mode="cluster")
 ```
 
@@ -112,8 +112,14 @@ create_client(
 | Was this launch bundled? | `bundle.get` — Solana only |
 | Who still holds this token? | `tokens.holders` |
 | Which wallets moved together? | `signals.list` |
+| Who created this token, and how did their other tokens go? | `tokens.deployer` |
+| Can I trust this dev? | `deployers.profile` |
+| Which good devs are launching right now? | `deployers.feed` |
+| What did CabalSpy call today? | `calls.list` |
 
-More than 6,000 labeled wallets, sub-500ms from trade to stream. Full reference at [docs.cabalspy.xyz](https://docs.cabalspy.xyz).
+Deployer data covers 2.7M+ tracked launches on Solana, BNB Chain, Base, Ethereum and Robinhood Chain (not Elysium). Calls cover Solana, BNB Chain, Ethereum and Robinhood Chain.
+
+Webhooks belong to an account, so they need an API key and cannot be paid per call. Full reference at [docs.cabalspy.xyz](https://docs.cabalspy.xyz).
 
 ## Prefer an API key?
 
@@ -126,13 +132,14 @@ pip install -e ".[all,dev]"
 pytest
 ```
 
-Sixteen checks covering price parsing, both spend limits, refusal of unpriced requests, x402 v2 headers (`PAYMENT-REQUIRED`, `PAYMENT-RESPONSE`) and v1 bodies, and the guarded client against a simulated v2 server. No funded wallet, no chain. They run in the publish workflow, so nothing reaches PyPI without them.
+Eighteen checks covering price parsing, both spend limits, refusal of unpriced requests, x402 v2 headers (`PAYMENT-REQUIRED`, `PAYMENT-RESPONSE`) and v1 bodies, the guarded client against a simulated v2 server, and the async client from the quick start. No funded wallet, no chain. They run in the publish workflow, so nothing reaches PyPI without them.
 
 ## Related
 
-- [x402 for AI agents](https://www.cabalspy.xyz/x402/) on cabalspy.xyz · [KOL API](https://www.cabalspy.xyz/kol-api/) · [Smart Money API](https://www.cabalspy.xyz/smart-money-api/) · [use cases](https://www.cabalspy.xyz/use-cases/)
+- [x402 for AI agents](https://www.cabalspy.xyz/x402/) on cabalspy.xyz · [KOL API](https://www.cabalspy.xyz/kol-api/) · [Smart Money API](https://www.cabalspy.xyz/smart-money-api/) · [Deployer API](https://docs.cabalspy.xyz/deployer-profile) · [use cases](https://www.cabalspy.xyz/use-cases/)
 - SDKs: [TypeScript](https://www.npmjs.com/package/cabalspy) · [Python](https://pypi.org/project/cabalspy/) · [Rust](https://crates.io/crates/cabalspy)
 - x402 clients (pay per request, no API key): [TypeScript](https://www.npmjs.com/package/cabalspy-x402) · [Python](https://pypi.org/project/cabalspy-x402/)
+- [CabalSpy ID](https://docs.cabalspy.xyz/cabalspy-id) — sign in with X and social trading features for your app
 - [MCP server](https://www.cabalspy.xyz/mcp/) — for Claude, Cursor and VS Code
 - [CabalSpy Terminal](https://app.cabalspy.xyz/) — trade with the same wallet data
 
