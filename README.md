@@ -1,6 +1,6 @@
-# cabalspy-x402: pay-per-call wallet and token deployer data for AI agents
+# CabalSpy x402 client for Python: pay-per-request crypto wallet data for AI agents
 
-x402 client for the **CabalSpy KOL API**. An AI agent pays in USDC per request and gets data on 6,000+ labeled wallets (KOLs, smart money, whales) and 380,000+ token deployers on **Solana, BNB Chain, Base, Ethereum, Robinhood Chain and Elysium** — no account, no signup, no API key. The wallet is the credential.
+**AI agents pay $0.01 in USDC per request and get on-chain wallet data. No account, no API key: the wallet is the credential.** This is the official x402 client for [CabalSpy](https://www.cabalspy.xyz/), the labeled wallet API: KOLs, smart money, whales, token deployers (devs), snipers and insiders on **Solana, BNB Chain, Base, Ethereum, Robinhood Chain and Elysium**.
 
 ```bash
 pip install "cabalspy-x402[all]"
@@ -114,10 +114,13 @@ create_client(
 | Which wallets moved together? | `signals.list` |
 | Who created this token, and how did their other tokens go? | `tokens.deployer` |
 | Can I trust this dev? | `deployers.profile` |
+| Who sniped this token, and do they still hold? | `tokens.snipers` |
+| Which snipers make the most money? | `snipers.leaderboard` |
+| How many insiders hold this token? | `tokens.stats` |
 | Which good devs are launching right now? | `deployers.feed` |
 | What did CabalSpy call today? | `calls.list` |
 
-Deployer data covers 2.7M+ tracked launches on Solana, BNB Chain, Base, Ethereum and Robinhood Chain (not Elysium). Calls cover Solana, BNB Chain, Ethereum and Robinhood Chain.
+Deployer data covers 3.3M+ tracked launches on Solana, BNB Chain, Base, Ethereum and Robinhood Chain (not Elysium). Calls cover Solana, BNB Chain, Ethereum and Robinhood Chain.
 
 Webhooks belong to an account, so they need an API key and cannot be paid per call. Full reference at [docs.cabalspy.xyz](https://docs.cabalspy.xyz).
 

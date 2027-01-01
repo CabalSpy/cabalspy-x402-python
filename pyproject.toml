@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "cabalspy-x402"
-version = "0.2.1"
-description = "x402 client for the CabalSpy API — AI agents pay per request in USDC, no account or API key. Query KOL, smart money and whale wallets, token deployers and curated calls on Solana, BNB Chain, Base, Ethereum, Robinhood Chain and Elysium, with built-in spend limits."
+version = "0.2.2"
+description = "x402 client for the CabalSpy API: AI agents pay $0.01 in USDC per request, no account or API key. KOL, smart money, whale, token deployer, sniper and insider data in real time. 6,700+ labeled wallets on Solana, BNB Chain, Base, Ethereum, Robinhood Chain and Elysium, plus 546,000+ token deployers and 37,000+ snipers on five of them. Spend limits built in."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
